@@ -2,8 +2,16 @@
 
 Xavier BAUBET
 
-## 1. Algorithme Perceptron Simple 
+## Sommaire
 
+1. [Algorithme Perceptron Simple](#1-algorithme-perceptron-simple)
+2. [Apprentissage Widrow : ensemble Test 1 / Test 2](#2-apprentissage-widrow--ensemble-test-1--test-2)
+3. [Mise en place d'un perceptron Multicouche](#3-mise-en-place-dun-perceptron-multicouche)
+4. [Volet Chargement des descripteurs](#4-volet-chargement-des-descripteurs)
+5. [Classification par Full Connected](#5-classification-par-full-connected)
+
+
+## 1. Algorithme Perceptron Simple 
 
 ### Résultat du code avec logique du OU
 
@@ -32,7 +40,6 @@ Sortie y = 1.0
 
 ## 2. Apprentissage Widrow : ensemble Test 1 / Test 2 
 
-
 ### Test 1 - Résultats
 
 Dans ce test, les classes sont linéairement séparables.
@@ -44,7 +51,7 @@ Dans ce test, les classes sont linéairement séparables.
 
 Pour epoch = 50 et batch_size = 1
 ```py 
-Poids finaux : [ 0.13782867  2.76123603 -0.33700216]
+Poids finaux : [0.13782867  2.76123603 -0.33700216]
 Erreurs par époque : [6.06568645 2.23004976 1.79508259 1.56224563 1.4033725  1.28190097
  1.18398904 1.10263104 1.03353752 0.97384648 0.9215594  0.87523394
  0.83379997 0.79644422 0.7625355  0.73157483 0.70316135 0.67696842
@@ -53,12 +60,12 @@ Erreurs par époque : [6.06568645 2.23004976 1.79508259 1.56224563 1.4033725  1.
  0.45729273 0.44613726 0.43550324 0.4253543  0.41565748 0.40638282
  0.39750301 0.38899311 0.38083027 0.37299354 0.36546365 0.35822283
  0.3512547  0.34454411 0.33807702 0.33184041 0.32582218 0.32001108
- 0.31439661 0.308969  ]
+ 0.31439661 0.308969]
  ```
 
 Pour epoch = 50 et batch_size = 50
 ```py 
-Poids finaux : [ 0.52352855  8.02734483 -0.03485558]
+Poids finaux : [0.52352855  8.02734483 -0.03485558]
 Erreurs par époque : [7.17181520e+01 1.62051059e-02 1.60708924e-02 1.59388522e-02
  1.58089331e-02 1.56810846e-02 1.55552576e-02 1.54314046e-02
  1.53094798e-02 1.51894386e-02 1.50712377e-02 1.49548354e-02
@@ -106,7 +113,7 @@ Erreurs par époque : [15.4749993  12.006794   11.98273739 11.86092907 11.743395
 
 ### Comparaison Test 1 et Test 2 
 
-La courbe du Test 1 chute vers zéro, confirmant un apprentissage effectif, tandis que celle du Test 2 forme un plateau, illustrant la limite d'un modèle linéaire face à un jeu de données plus complexe.
+La courbe du Test 1 chute vers zéro, confirmant un apprentissage effectif, tandis que celle du Test 2 tend vers 10, illustrant la limite d'un modèle linéaire face à un jeu de données plus complexe.
 
 ![Plot -Comparaison Evolution 2 - Test 1 & 2](ressources/Plot_Widrow_Comparaison_Evolution_Erreur.png "Plot -Comparaison Evolution 2 - Test 1 & 2")
 
@@ -137,4 +144,140 @@ Résultats console :
 Résultat multi_perceptron :  0.9053673095402572
 ```
 
+
 ## 4. Volet Chargement des descripteurs 
+
+J’ai employé la méthode fournie pour lire chaque feuille du fichier Excel, chacune correspondant à un descripteur appliqués sur toutes les images. Les données sont ensuite stockées dans une matrice dont le nombre de lignes correspond au nombre d’images et le nombre de colonnes au nombre de caractéristiques du descripteur en question. Enfin, on crée le tableau label qui associe à chaque ligne sa classe, entre 0 et 9 compris.
+
+
+## 5. Classification par Full Connected
+
+### Comparaison qualité de discrimination
+
+> **Configuration** (pour cette sous-partie) : une couche cachée de 16 neurones (relu), adam, 10 epochs, batch_size 32.
+
+Exemple résultat taux d'erreur :
+```txt
+JCD : accuracy = 0.760, taux d'erreur = 24 %
+PHOG : accuracy = 0.335, taux d'erreur = 66 %
+CEDD : accuracy = 0.785, taux d'erreur = 21 %
+FCTH : accuracy = 0.720, taux d'erreur = 27 %
+Fuzzy : accuracy = 0.125, taux d'erreur = 87 %
+Tous : accuracy = 0.260, taux d'erreur = 74 %
+```
+
+Avec cette configuration, seuls CEDD (78,5 %), JCD (76 %) et FCTH (72 %) obtiennent des résultats corrects. PHOG (33,5 %), Fuzzy (12,5 %) et la concaténation (26 %) échouent : le réseau prédit presque toujours la même classe.
+
+
+---
+
+
+Exemple matrice de confusion (descripteur PHOG) :
+```txt
+PHOG : accuracy = 0.335, taux d'erreur = 66 %
+[[ 0  1 13  0  2  0  4  0  0  0]
+ [ 0 12  3  1  4  0  0  0  0  0]
+ [ 0  4 13  2  1  0  0  0  0  0]
+ [ 0  4 10  6  0  0  0  0  0  0]
+ [ 0  2  1  1 16  0  0  0  0  0]
+ [ 0  2 13  0  2  0  1  0  2  0]
+ [ 0  0  1  0  2  0 17  0  0  0]
+ [ 0  3 15  0  0  0  0  2  0  0]
+ [ 0  7  6  0  2  0  4  0  1  0]
+ [ 0  2 12  0  0  0  4  0  2  0]] 
+ ```
+ 
+ Ici on peut voir qu'avec le descripteur PHOG, seules 33,5 % des images sont bien classées. La matrice montre un fort biais : la troisième colonne qui représente les monuments est surreprésenté tandis que les classes 0, 5 et 9 ne sont jamais prédites. 
+ Ainsi ce descripteur qui décris la forme des contours semble adapté pour reconnaitre les éléments au contours nets (fleurs, dinosaures (les images ont des fonds simples avec deux couleurs), monuments etc) mais beaucoup moins bien pour reconnaitre les espaces trop larges et variées comme les paysages ou scènes de vie.
+
+### Vérification surapprentissage et disparition du gradient
+
+![Plot - Evolution de la loss - Descripteur JCD](ressources/Evolution_loss__Descripteur_JCD.png "Plot - Evolution de la loss - Descripteur JCD")
+
+> La loss d’apprentissage descend jusqu’à presque 0 : le réseau apprend bien, il n’y a donc pas de disparition du gradient.
+
+> La loss de validation atteint son minimum entre les époques 20 et 40, puis remonte légèrement, il y a donc un surapprentissage après ces valeurs. (donc 30 époques = idéal)
+
+
+### Meilleures combinaisons de mesures
+
+cf. [Fichiers des configurations testées et résultats](ressources/Test_configs_descripteurs.txt "Fichiers des configurations testées et résultats")
+
+> Paramètres étudiés : 
+- nombres de neuronnes (couche caché)
+- epochs
+- batch_size 
+- normalisation des données 
+
+**\*Référence** : couche cachée de 64 neurones, 30 epochs, batch_size 32, données normalisées.
+Avec les fonctions :
+- activation de la couche cachée : relu
+- activation de la couche de sortie : softmax
+- optimiseur : adam
+- fonction de coût : sparse_categorical_crossentropy
+
+| Configuration | Accuracy moyenne*\* | Meilleure accuracy |
+|---|---|---|
+| ***Référence** | 81.8 | 90.0% (JCD) |
+| Sans normalisation | 78.7 % | 89.5% (CEDD) |
+| 16 neurones | 78.2% | 88.5% (Tous) |
+| 128 neurones | 81.7% | 88.5% (JCD) |
+| 10 epochs | 77.6% | 87.0% (Tous) |
+| 50 epochs | 82.1% | 89.0% (JCD) |
+| batch_size 16 | 80.7% | 89.5% (CEDD) |
+| batch_size 128 | 79.7% | 88.0% (Tous) |
+
+
+> Valeur = Accuracy (%) sur l'ensemble de test (200 images)
+**\*\*Accuracy moyenne** : sur les 6 cas (5 descripteurs + concaténation).
+
+Remarques : 
+- J'ai gardé la normalisation comme 'paramètres' de références, car elle était indispensable pour certains descripteurs avec des grandes variations de valeurs (PHOG, Fuzzy). 
+- 30 époques ont été choisies par défaut d'après la courbe de loss (cf. figure ci-dessus).
+
+Conclusion :
+- Les écarts entre configurations sont faibles. Deux paramètres se distinguent : un nombre d’époques trop faible (10) et l’absence de normalisation font fortement baissé les résultats. 
+- JCD apparaît comme le meilleur descripteur : il obtient la meilleure accuracy dans la plupart des configurations et reste stable d’une configuration à l’autre. De plus, ces matrices de confusion montrent qu'il ne bloque pas sur une catégorie, il arrive plutôt bien à reconnaitre n'importe quelles classes.
+- La configuration retenue (optimale) est celle de référence : une couche cachée de 64 neurones (relu), 30 epochs, batch_size 32 et des données normalisées. Associée au descripteur JCD, elle donne le meilleur résultat (90 % d’accuracy).
+
+
+### Analyse par classe (JCD, configuration optimale)
+
+Résultat configuration optimal, descripteur JCD : 
+```txt
+JCD : accuracy = 0.900, taux d'erreur = 10.0%
+[[13  1  5  0  0  0  0  0  0  1]
+ [ 0 17  0  1  0  0  0  0  2  0]
+ [ 0  1 19  0  0  0  0  0  0  0]
+ [ 0  0  0 20  0  0  0  0  0  0]
+ [ 0  0  0  0 20  0  0  0  0  0]
+ [ 0  0  0  0  0 19  0  0  1  0]
+ [ 0  0  0  0  0  0 20  0  0  0]
+ [ 0  0  0  0  0  0  0 20  0  0]
+ [ 0  4  1  0  0  1  0  0 14  0]
+ [ 1  0  0  0  0  0  1  0  0 18]]
+ ```
+
+Avec le meilleur discriminateur JCD et la configuration optimale/de référence, 90 % des images de test sont bien classées. 
+Quatre classes sont parfaitement reconnues (Bus, Dinosaures, Fleurs, Chevaux). 
+Les classes 'Afrique' et 'Montagnes' sont les classes avec le plus d'erreurs, avec respectivement 7 et 6 erreurs.
+Les Montagnes sont surtout confondues avec les Plages (4 fois).
+L’Afrique est la classe la moins bien reconnue, principalement confondue avec les Monuments (5 fois).
+
+
+### Comparaison avec l'algorithme KppV
+
+Résultats avec l'algo KppV :
+```txt
+JCD : {'metric': 'manhattan', 'n_neighbors': 3}, accuracy = 77.0%, taux d'erreur = 23.0%
+PHOG : {'metric': 'manhattan', 'n_neighbors': 7}, accuracy = 55.5%, taux d'erreur = 44.5%
+CEDD : {'metric': 'manhattan', 'n_neighbors': 3}, accuracy = 79.5%, taux d'erreur = 20.5%
+FCTH : {'metric': 'manhattan', 'n_neighbors': 5}, accuracy = 72.0%, taux d'erreur = 28.0%
+Fuzzy : {'metric': 'euclidean', 'n_neighbors': 1}, accuracy = 66.0%, taux d'erreur = 34.0%
+Tous : {'metric': 'manhattan', 'n_neighbors': 1}, accuracy = 79.0%, taux d'erreur = 21.0%
+```
+
+Remarques : 
+- Pour chaque descripteur, plusieurs valeurs de k (1, 3, 5, 7, 9, 15) et deux distances (euclidienne et Manhattan) ont été testées par validation croisée sur l’ensemble d’apprentissage. 
+- Seule la meilleure combinaison est affichée. La distance de Manhattan est retenue dans presque tous les cas, avec de petites valeurs de k (1 à 7), ce qui signifie que seuls les voisins les plus proches sont fiables pour classer une image.
+- Ainsi, le KppV obtient de moins bons résultats que la méthode du perceptron multicouche pour tous les descripteurs. 
