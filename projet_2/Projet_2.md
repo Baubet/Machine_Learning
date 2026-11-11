@@ -9,9 +9,12 @@ Xavier BAUBET
 3. [Mise en place d'un perceptron Multicouche](#3-mise-en-place-dun-perceptron-multicouche)
 4. [Volet Chargement des descripteurs](#4-volet-chargement-des-descripteurs)
 5. [Classification par Full Connected](#5-classification-par-full-connected)
+6. [Classification par Deep](#6-classification-par-deep)
 
 
 ## 1. Algorithme Perceptron Simple 
+
+cf. [Notebook associé : 1_Perceptron_simple.ipynb](1_Perceptron_simple.ipynb)
 
 ### Résultat du code avec logique du OU
 
@@ -39,6 +42,8 @@ Sortie y = 1.0
 
 
 ## 2. Apprentissage Widrow : ensemble Test 1 / Test 2 
+
+cf. [Notebook associé : 2_Widrow_Hoff.ipynb](2_Widrow_Hoff.ipynb)
 
 ### Test 1 - Résultats
 
@@ -119,6 +124,8 @@ La courbe du Test 1 chute vers zéro, confirmant un apprentissage effectif, tand
 
 ## 3. Mise en place d’un perceptron Multicouche 
 
+cf. [Notebook associé : 3_Perceptron_multicouche.ipynb](3_Perceptron_multicouche.ipynb)
+
 J’ai complété x par la valeur 1 pour qu’il contienne trois valeurs. J’ai ensuite calculé les sorties des deux neurones cachés, puis celle du neurone de sortie, en appliquant la fonction sigmoïde à chaque fois.
 
 ```txt
@@ -147,10 +154,14 @@ Résultat multi_perceptron :  0.9053673095402572
 
 ## 4. Volet Chargement des descripteurs 
 
+cf. [Notebook associé : 4_Descripteurs.ipynb](4_Descripteurs.ipynb)
+
 J’ai employé la méthode fournie pour lire chaque feuille du fichier Excel, chacune correspondant à un descripteur appliqués sur toutes les images. Les données sont ensuite stockées dans une matrice dont le nombre de lignes correspond au nombre d’images et le nombre de colonnes au nombre de caractéristiques du descripteur en question. Enfin, on crée le tableau label qui associe à chaque ligne sa classe, entre 0 et 9 compris.
 
 
 ## 5. Classification par Full Connected
+
+cf. [Notebook associé : 4_Descripteurs.ipynb](4_Descripteurs.ipynb)
 
 ### Comparaison qualité de discrimination
 
@@ -267,7 +278,7 @@ L’Afrique est la classe la moins bien reconnue, principalement confondue avec 
 
 ### Comparaison avec l'algorithme KppV
 
-Résultats avec l'algo KppV :
+Résultats avec l'algo KppV (avec normalisation) :
 ```txt
 JCD : {'metric': 'manhattan', 'n_neighbors': 3}, accuracy = 77.0%, taux d'erreur = 23.0%
 PHOG : {'metric': 'manhattan', 'n_neighbors': 7}, accuracy = 55.5%, taux d'erreur = 44.5%
@@ -281,3 +292,10 @@ Remarques :
 - Pour chaque descripteur, plusieurs valeurs de k (1, 3, 5, 7, 9, 15) et deux distances (euclidienne et Manhattan) ont été testées par validation croisée sur l’ensemble d’apprentissage. 
 - Seule la meilleure combinaison est affichée. La distance de Manhattan est retenue dans presque tous les cas, avec de petites valeurs de k (1 à 7), ce qui signifie que seuls les voisins les plus proches sont fiables pour classer une image.
 - Ainsi, le KppV obtient de moins bons résultats que la méthode du perceptron multicouche pour tous les descripteurs. 
+
+
+## 6. Classification par Deep
+
+cf. [Notebook associé : 5_Deep.ipynb](5_Deep.ipynb)
+
+### 
