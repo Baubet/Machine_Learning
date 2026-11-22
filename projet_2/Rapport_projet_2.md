@@ -243,7 +243,7 @@ Avec les fonctions :
 **\*\*Accuracy moyenne** : sur les 6 cas (5 descripteurs + concaténation).
 
 Remarques : 
-- J'ai gardé la normalisation comme 'paramètres' de références, car elle était indispensable pour certains descripteurs avec des grandes variations de valeurs (PHOG, Fuzzy). 
+- Nous avons gardé la normalisation comme 'paramètres' de références, car elle était indispensable pour certains descripteurs avec des grandes variations de valeurs (PHOG, Fuzzy). 
 - 30 époques ont été choisies par défaut d'après la courbe de loss (cf. figure ci-dessus).
 
 Conclusion :
@@ -298,4 +298,139 @@ Remarques :
 
 cf. [Notebook associé : 5_Deep.ipynb](5_Deep.ipynb)
 
-### 
+
+### Comparaison selon les caractéristiques du réseau
+
+Configuration commune : images 128×128, filtres 3×3 (relu), max pooling 2×2, 30 époques, batch_size 32.
+
+- **Nombre de blocs (1, 2, 3)** : les trois réseaux surapprennent (100 % en apprentissage, 79 à 85 % en validation). Chaque bloc ajouté divise le nombre de poids et ralentit la mémorisation. Avec 3 blocs, l'erreur sur la validation augmente au fil des époques : le réseau se trompe de plus en plus sur des images qu'il ne connait pas.
+>**On retient 2 blocs** : meilleure accuracy de validation (≈ 85 %) et courbes plus stables.
+
+- cf. résultats :
+    - [Conv2D(32) - 1 blocs](ressources/Plot_Deep_1bloc_Conv2D(32).png)
+    - [Conv2D(32) - 2 blocs](ressources/Plot_Deep_2bloc_Conv2D(32).png)
+    - [Conv2D(32) - 3 blocs](ressources/Plot_Deep_3bloc_Conv2D(32).png)
+
+- **Nombre de filtres (16, 32, 64), avec 2 blocs** : avec 16 filtres, la validation est plus basse (≈ 76 %) et très instable. Avec 64 filtres, le réseau surapprend davantage : l'erreur sur la validation augmente au fil des époques et l'accuracy reste à ≈ 76 %.
+>**On retient 32 filtres**
+
+- cf. résultats :
+    - [Conv2D(16) - 2 blocs](ressources/Plot_Deep_2bloc_Conv2D(16).png)
+    - [Conv2D(32) - 2 blocs](ressources/Plot_Deep_2bloc_Conv2D(32).png)
+    - [Conv2D(64) - 2 blocs](ressources/Plot_Deep_2bloc_Conv2D(64).png)
+
+**Réseau retenu** : 2 blocs de convolution + pooling, 32 filtres.
+
+Exemple résultats (2 blocs - 32 filtres) : 
+```txt
+accuracy = 77.0%, taux d'erreur = 23.0%
+[[ 9  1  6  0  0  1  0  0  0  3]
+ [ 0 13  4  1  0  0  0  0  2  0]
+ [ 3  3 14  0  0  0  0  0  0  0]
+ [ 0  0  2 17  0  0  0  0  0  1]
+ [ 0  0  0  0 20  0  0  0  0  0]
+ [ 0  2  1  1  0 16  0  0  0  0]
+ [ 1  0  0  0  0  0 18  0  0  1]
+ [ 0  0  0  0  0  0  0 20  0  0]
+ [ 0  3  3  0  0  1  0  0 13  0]
+ [ 3  0  1  1  0  0  1  0  0 14]]
+ ```
+
+Nous avons testé manuellement les paramètres, un par un. Il aurait été possible d'utiliser une recherche par grille pour tester toutes les combinaisons de paramètres, avec l'arrêt précoce (`EarlyStopping`) pour arrêter chaque entraînement au minimum de l'erreur de validation.
+
+---
+
+### Comparaison avec le Full Connected
+
+Les deux méthodes sont évaluées sur les mêmes 200 images de test.
+
+| Méthode | Entrée | Taux d'erreur test |
+|---|---|---|
+| MLP | tous les descripteurs | 12 % |
+| MLP | JCD seul | 14 % |
+| Deep (2 blocs, 32 filtres) | images | 23 % |
+
+Deep est moins bon que le MLP. Une partie de l'écart vient du surapprentissage, mais même au meilleur moment de l'apprentissage, Deep reste à environ 15 % d'erreur en validation : il reste en dessous de la méthode Full Connected.
+
+---
+
+### Qualité de la discrimination selon la classe
+
+Réseau Deep retenu (2 blocs, 32 filtres), sur les 200 images de test :
+
+| Classe | Bien classées | Principale confusion |
+|---|---|---|
+| Afrique | 9/20 | Monuments (6) |
+| Plages | 13/20 | Monuments (4) |
+| Monuments | 14/20 | Afrique (3), Plages (3) |
+| Bus | 17/20 | Monuments (2) |
+| Dinosaures | 20/20 | - |
+| Éléphants | 16/20 | Plages (2) |
+| Fleurs | 18/20 | - |
+| Chevaux | 20/20 | - |
+| Montagnes | 13/20 | Plages (3), Monuments (3) |
+| Plats | 14/20 | Afrique (3) |
+
+Les classes représentant un objet net, souvent sur un fond simple (Dinosaures, Chevaux, Fleurs), sont très bien reconnues. Les erreurs concernent surtout les scènes (Afrique, Plages, Monuments, Montagnes), qui partagent des couleurs/textures proches et sont donc confondues entre elles.
+
+---
+
+### Data augmentation
+
+Ajout de 3 couches de modifications aléatoires au début du réseau : 
+```py
+layers.RandomFlip("horizontal"),   # retournement gauche-droite
+layers.RandomRotation(0.1),        # rotation +/-10 % d'un tour
+layers.RandomZoom(0.1),            # zoom +/-10 %
+```
+
+Avec modifications aléatoires :
+> accuracy = 76.0%, taux d'erreur = 24.0%
+![Avec modifications - Conv2D(32) - 2 blocs](ressources/Plot_Deep_2bloc_Conv2D(32)_DataAugment.png)
+
+Sans modifications aléatoires :
+> accuracy = 77.0%, taux d'erreur = 23.0%
+![Sans modifications - Conv2D(32) - 2 blocs](ressources/Plot_Deep_2bloc_Conv2D(32).png)
+
+Pour 30 epoques : l'accuracy d'apprentissage n'atteint plus 100 % donc le réseau n'apprend plus ses images par cœur et le surapprentissage diminue. Néanmoins, les résultats ne progressent pas (même taux d'erreur). 
+
+Pour 50 époques : l'accuracy de validation reste autour de 80 %, mais sur le test, le taux d'erreur descend à 17 % (contre 23 % sans augmentation).
+
+---
+
+### Limiter le surapprentissage et la disparition du gradient
+
+Réseau de départ : 2 blocs, 32 filtres, data augmentation, 50 époques (17 % d'erreur).
+
+- **Disparition du gradient** : non observée. La loss d'apprentissage diminue dès les premières époques, donc toutes les couches apprennent. Le réseau utilise relu.
+- **Surapprentissage** : encore présent (≈ 96 % en apprentissage contre ≈ 80 % en validation). Deux méthodes testés :
+
+| Stratégie | Taux d'erreur test |
+|---|---|
+| Aucune | 17 % |
+| Arrêt précoce (`EarlyStopping`, patience = 5) | 24,5 % |
+| Dropout (0.5) | 20 % |
+| Dropout (0.2) | 16.5 % |
+
+L'arrêt précoce s'arrête trop tôt (14 époques), la loss de validation varie beaucoup d'une époque à l'autre (80 images seulement). Avec la data augmentation, un Dropout fort (0.5) limite trop l'apprentissage. Un Dropout léger (0.2) donne un résultat équivalent, voir légèrement meilleur.
+> **On garde le réseau avec data augmentation seule** (16,5 % d'erreur), même si le gain par rapport à la data augmentation seule reste faible.
+
+---
+
+### Transfer learning
+
+On utilise **ResNet50**, un réseau convolutif déjà entraîné avec ImageNet. On garde ses filtres tels quels (gelés) et on entraîne seulement une nouvelle couche de décision sur nos images.
+
+> accuracy = 98 %, taux d'erreur = **2 %** (4 erreurs sur 200)
+
+![Transfer learning - ResNet50](ressources/Plot_Deep_ResNet50.png)
+
+| Méthode | Taux d'erreur test |
+|---|---|
+| MLP (Descripteurs JCD) | 12 % |
+| Deep | 16,5 % |
+| Transfer learning (ResNet50) | **2 %** |
+
+Notre réseau devait apprendre ses filtres avec seulement 800 images. ResNet50 les a appris sur 1,2 million d'images : il sait déjà reconnaître des formes et des objets. Il ne reste qu'à apprendre la décision, ce qui donne de bien meilleurs résultats sans surapprentissage.
+
+Remarques : on garde ses filtres tels quels pour ne pas perdre ce qu'il a appris et éviter un surapprentissage.
